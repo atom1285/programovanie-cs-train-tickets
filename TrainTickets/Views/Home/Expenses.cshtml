@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Expenses";
+}
+
+@model List<Expense>
+
+<div class="text-center">
+    <svg class="expense-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="#4CAF50"/>
+        <text x="50" y="65" font-size="50" text-anchor="middle" fill="white" font-weight="bold">$</text>
+    </svg>
+    <h1 class="display-4">Expenses</h1>
+    <br />
+    <hr />
+    <h3>Total expenses: $@ViewBag.Expenses </h3>
+    <br />
+    <a asp-action="CreateEditExpense" class="btn btn-success mb-3">+ New Expense</a>
+    <br />
+    <table class="table">
+        <thead>
+            <tr>
+            <th>Id</th>
+            <th>Value</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach(var expense in Model)
+                {
+                    <tr>
+                    <td>@expense.Id</td>
+                    <td>$@expense.Value</td>
+                    <td>@expense.Description</td>
+                    <td>@expense.Category</td>
+                        <td>
+                        <a asp-action="CreateEditExpense" asp-route-id="@expense.Id" class="btn btn-sm btn-primary">Edit</a>
+                        <a asp-action="DeleteExpense" asp-route-id="@expense.Id" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+

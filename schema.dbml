@@ -1,0 +1,59 @@
+// TrainTicket Database Schema
+// DBML (Database Markup Language)
+
+Table stations {
+  id integer [primary key, increment]
+  name varchar(100) [not null, unique]
+  latitude decimal(10,7) [not null]
+  longitude decimal(10,7) [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Železničné stanice s GPS koordinátmi'
+}
+
+Table train_types {
+  id integer [primary key, increment]
+  code varchar(10) [not null, unique]
+  name varchar(100) [not null]
+  price_per_km decimal(5,2) [not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  Note: 'Typy vlakov a ich cena za kilometer'
+}
+
+Table routes {
+  id integer [primary key, increment]
+  station_from_id integer [not null, ref: > stations.id]
+  station_to_id integer [not null, ref: > stations.id]
+  train_type_id integer [not null, ref: > train_types.id]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  indexes {
+    (station_from_id, station_to_id) [name: 'idx_routes_stations']
+    train_type_id [name: 'idx_routes_train_type']
+    (station_from_id, station_to_id, train_type_id) [unique]
+  }
+  
+  Note: 'Dostupné trasy medzi stanicami pre jednotlivé typy vlakov. CHECK: station_from_id != station_to_id'
+}
+
+Table tickets {
+  id integer [primary key, increment]
+  station_from_id integer [not null, ref: > stations.id]
+  station_to_id integer [not null, ref: > stations.id]
+  train_type_id integer [not null, ref: > train_types.id]
+  distance_km decimal(6,2) [not null]
+  price decimal(8,2) [not null]
+  purchase_date timestamp [default: `CURRENT_TIMESTAMP`]
+  
+  indexes {
+    purchase_date [name: 'idx_tickets_purchase_date', note: 'DESC']
+  }
+  
+  Note: '''
+    Zakúpené lístky užívateľov
+    CHECK: station_from_id != station_to_id
+    CHECK: distance_km > 0
+    CHECK: price > 0
+  '''
+}
